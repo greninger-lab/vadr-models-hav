@@ -14,14 +14,9 @@
 
 Steps for using VADR for HAV annotation:
 
-1. Download and install the latest version of VADR, following the
+1. Download and install VADR version 1.8 or later, following the
    instructions on this [page](https://github.com/ncbi/vadr/tree/master).
-   Alternatively, you can use the StaPH-B VADR 1.6.4
-   docker image created by Curtis Kapsak (docker image names:
-   `staphb/vadr:1.6.4` and `staphb/vadr:latest`), available on 
-   [dockerhub](https://hub.docker.com/r/staphb/vadr/tags) and
-   [quay](https://quay.io/repository/staphb/vadr?tab=tags). A brief
-   [README for the docker image is here](https://github.com/StaPH-B/docker-builds/tree/master/vadr/1.6.4).
+   Earlier versions do not have the `--ncf` option used in step 4.
  
 2. Clone the latest HAV VADR model library from this repository. <!-- (current release v1.0)<br/>-->
    `git clone git@github.com:greninger-lab/vadr-models-hav.git`<br/>
@@ -45,8 +40,16 @@ $VADRSCRIPTSDIR/miniscripts/fasta-trim-terminal-ambigs.pl --minlen 50 --maxlen 8
 4. Run the `v-annotate.pl` program on an input trimmed fasta file with
    HAV sequences using the recommended command below.
 ```
-v-annotate.pl -r --mkey hav --mdir <hav-models-dir-path> <fasta-file-to-annotate> <output-directory-to-create>
+v-annotate.pl -r --ncf drop --mkey hav --mdir <hav-models-dir-path> <fasta-file-to-annotate> <output-directory-to-create>
 ```
+
+   `--ncf drop` sets the policy for non-coding features that carry a fatal
+   alert: the feature is dropped from the output instead of the sequence
+   failing. The default is `fail`. These models annotate many non-coding
+   features in the 5' UTR (the IRES, the cis-acting replication element, and
+   the pseudoknot and stem-loop structures), so a sequence whose 5' end is
+   incomplete or divergent can fail on a low-similarity alert in one of them
+   even though its coding regions annotate correctly.
 
 5. After running the `v-annotate.pl` command in step 4, there will be a number of files
    generated in the `<output-directory-to-create>`. Among these files, there are 5-column
